@@ -1,6 +1,6 @@
 require("dotenv").config();
 
-const phoneBook = require("./models/phoneBook");
+const PhoneBook = require("./models/phoneBook");
 
 const express = require("express");
 const cors = require("cors");
@@ -50,8 +50,7 @@ app.use(
 
 // ***********LIST*************
 app.get("/api/persons", (request, response) => {
-  phoneBook
-    .find({})
+  PhoneBook.find({})
     .then((persons) => {
       if (persons) {
         response.json(persons);
@@ -67,7 +66,7 @@ app.get("/api/persons", (request, response) => {
 // **********INFO************
 app.get("/info", (request, response) => {
   // return response.json(phoneBook);
-  const numberOfContact = phoneBook.length;
+  const numberOfContact = PhoneBook.length;
   const date = new Date();
 
   return response.send(`
@@ -109,7 +108,37 @@ const randomId = () => {
 
 // console.log("the last id is", lastId());
 
-// // ************CREATE************
+// // ************OLD CREATE************
+// app.post("/api/persons", (request, response) => {
+//   const person = request.body;
+
+//   if (!person.name || !person.number) {
+//     return response
+//       .status(400)
+//       .json({ error: "Name and number field is required" });
+//   }
+
+//   if (person) {
+//     phoneBook.map((n) => {
+//       const notUnique = n.name.toLowerCase() === person.name.toLowerCase();
+
+//       if (notUnique) response.json({ error: "name must be unique" });
+//     });
+//   }
+
+//   const contactInfo = {
+//     name: person.name,
+//     number: person.number || null,
+//     id: randomId(),
+//     // id: lastId(),
+//   };
+
+//   phoneBook = phoneBook.concat(contactInfo);
+//   response.json(contactInfo);
+//   // console.log("returned data", contactInfo);
+// });
+
+// *******************CREATE********************
 app.post("/api/persons", (request, response) => {
   const person = request.body;
 
@@ -120,23 +149,26 @@ app.post("/api/persons", (request, response) => {
   }
 
   if (person) {
-    phoneBook.map((n) => {
-      const isUnique = n.name.toLowerCase() === person.name.toLowerCase();
+    PhoneBook.find({}).then((existingContact) => {
+      const notUnique = existingContact.some((n) => {
+        n.name.toLowerCase() === person.name.toLowerCase();
+      });
 
-      if (isUnique) response.json({ error: "name must be unique" });
+      if (notUnique) {
+        response.status(400).json({ error: "name must be unique" });
+      }
     });
   }
 
   const contactInfo = {
     name: person.name,
     number: person.number || null,
-    id: randomId(),
-    // id: lastId(),
   };
 
-  phoneBook = phoneBook.concat(contactInfo);
-  response.json(contactInfo);
-  // console.log("returned data", contactInfo);
+  const phoneBook = new PhoneBook(contactInfo);
+  phoneBook.save().then((savedContact) => {
+    response.json(contactInfo);
+  });
 });
 
 // // ****************UPDATE******************
