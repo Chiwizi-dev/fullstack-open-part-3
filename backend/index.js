@@ -111,27 +111,27 @@ app.get("/info", (request, response, next) => {
 // });
 
 // ***************DETAIL VIEW**************
-// app.get("/api/persons/:id", (request, response, next) => {
-//   PhoneBook.findById(request.params.id)
-//     .then((person) => {
-//       if (person) {
-//         response.json(person);
-//       } else {
-//         // response.json({chi: "chi said no!"})
-//         response.status(404).end();
-//       }
-//     })
-//     .catch((error) => {
-//       // next(error);
-//       response.status(400).json({ error: "bad id" });
-//     });
-// });
+app.get("/api/persons/:id", (request, response, next) => {
+  PhoneBook.findById(request.params.id)
+    .then((person) => {
+      if (person) {
+        response.json(person);
+      } else {
+        // response.json({chi: "chi said no!"})
+        response.status(404).end();
+      }
+    })
+    .catch((error) => {
+      // next(error);
+      response.status(400).json({ error: "bad id" });
+    });
+});
 
-// const lastId = () => {
-//   const maxId =
-//     phoneBook.length > 0 ? Math.max(...phoneBook.map((n) => Number(n.id))) : 0;
-//   return String(maxId + 1);
-// };
+const lastId = () => {
+  const maxId =
+    phoneBook.length > 0 ? Math.max(...phoneBook.map((n) => Number(n.id))) : 0;
+  return String(maxId + 1);
+};
 
 const randomId = () => {
   const alphnum = "abcdefghijklmnopqrstuvwxyz0123456789";
