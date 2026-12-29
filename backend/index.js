@@ -75,18 +75,35 @@ app.get("/info", (request, response) => {
     `);
 });
 
-// *************DETAIL***************
-app.get("/api/persons/:id", (request, response) => {
-  const id = request.params.id;
-  const person = phoneBook.find((n) => {
-    return n.id === id;
-  });
+// *************OLD DETAIL***************
+// app.get("/api/persons/:id", (request, response) => {
+//   const id = request.params.id;
+//   const person = phoneBook.find((n) => {
+//     return n.id === id;
+//   });
 
-  if (!person) {
-    return response.status(400).json({ error: "invalid id" });
-  }
-  return response.json(person);
-});
+//   if (!person) {
+//     return response.status(400).json({ error: "invalid id" });
+//   }
+//   return response.json(person);
+// });
+
+// ***************DETAIL VIEW**************
+// app.get("/api/persons/:id", (request, response, next) => {
+//   PhoneBook.findById(request.params.id)
+//     .then((person) => {
+//       if (person) {
+//         response.json(person);
+//       } else {
+//         // response.json({chi: "chi said no!"})
+//         response.status(404).end();
+//       }
+//     })
+//     .catch((error) => {
+//       // next(error);
+//       response.status(400).json({ error: "bad id" });
+//     });
+// });
 
 // const lastId = () => {
 //   const maxId =
@@ -139,39 +156,39 @@ const randomId = () => {
 // });
 
 // *******************CREATE********************
-app.post("/api/persons", (request, response) => {
-  const person = request.body;
+// app.post("/api/persons", (request, response) => {
+//   const person = request.body;
 
-  if (!person.name || !person.number) {
-    return response
-      .status(400)
-      .json({ error: "Name and number field is required" });
-  }
+//   if (!person.name || !person.number) {
+//     return response
+//       .status(400)
+//       .json({ error: "Name and number field is required" });
+//   }
 
-  if (person) {
-    PhoneBook.find({}).then((existingContact) => {
-      const notUnique = existingContact.some((n) => {
-        n.name.toLowerCase() === person.name.toLowerCase();
-      });
+//   if (person) {
+//     PhoneBook.find({}).then((existingContact) => {
+//       const notUnique = existingContact.some((n) => {
+//         n.name.toLowerCase() === person.name.toLowerCase();
+//       });
 
-      if (notUnique) {
-        response.status(400).json({ error: "name must be unique" });
-      }
-    });
-  }
+//       if (notUnique) {
+//         response.status(400).json({ error: "name must be unique" });
+//       }
+//     });
+//   }
 
-  const contactInfo = {
-    name: person.name,
-    number: person.number || null,
-  };
+//   const contactInfo = {
+//     name: person.name,
+//     number: person.number || null,
+//   };
 
-  const phoneBook = new PhoneBook(contactInfo);
-  phoneBook.save().then((savedContact) => {
-    response.json(contactInfo);
-  });
-});
+//   const phoneBook = new PhoneBook(contactInfo);
+//   phoneBook.save().then((savedContact) => {
+//     response.json(contactInfo);
+//   });
+// });
 
-// // ****************UPDATE******************
+// ****************OLD UPDATE******************
 // app.put("/api/persons/:id", (request, response) => {
 //   const id = request.params.id;
 //   const body = request.body;
@@ -190,11 +207,46 @@ app.post("/api/persons", (request, response) => {
 //   response.json(updatedContact);
 // });
 
-// // ***********DELETE******************
-app.delete("/api/persons/:id", (request, response) => {
-  const id = request.params.id;
-  const contactInfo = phoneBook.filter((n) => n.id !== id);
-  response.status(200).end();
+// ****************UPDATE******************
+// app.put("/api/persons/:id", (request, response, next) => {
+//   const { name, number } = request.body;
+
+//   PhoneBook.findById(request.params.id)
+//     .then((contact) => {
+//       if (contact) {
+//         ((contact.name = name), (contact.number = number));
+//         contact.save().then((updatedContact) => {
+//           response.json(updatedContact);
+//         });
+//       } else {
+//         response.json({ Attention: "contact does not exist" });
+//       }
+//     })
+//     .catch((error) => {
+//       next(error);
+//     });
+// });
+
+// ***********OLD DELETE******************
+// app.delete("/api/persons/:id", (request, response) => {
+//   const id = request.params.id;
+//   const contactInfo = phoneBook.filter((n) => n.id !== id);
+//   response.status(200).end();
+// });
+
+// ***********DELETE******************
+app.delete("/api/persons/:id", (request, response, next) => {
+  PhoneBook.findByIdAndDelete(request.params.id)
+    .then((person) => {
+      if (person) {
+        response.status(200).end();
+      } else {
+        response.status(404).end();
+      }
+    })
+    .catch((error) => {
+      next(error);
+    });
 });
 
 const PORT = process.env.PORT;
