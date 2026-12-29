@@ -157,7 +157,7 @@ const randomId = () => {
 // });
 
 // *******************CREATE********************
-app.post("/api/persons", (request, response) => {
+app.post("/api/persons", (request, response, next) => {
   const person = request.body;
 
   if (!person.name || !person.number) {
