@@ -64,16 +64,37 @@ app.get("/api/persons", (request, response, next) => {
     });
 });
 
-// **********INFO************
-app.get("/info", (request, response) => {
-  // return response.json(phoneBook);
-  const numberOfContact = PhoneBook.length;
-  const date = new Date();
+// **********OLD INFO************
+// app.get("/info", (request, response) => {
+//   // return response.json(phoneBook);
+//   const numberOfContact = PhoneBook.length;
+//   const date = new Date();
 
-  return response.send(`
+//   return response.send(`
+//     <h2>Phone has info for ${numberOfContact} people</h2>
+//     <p>${date}</p>
+//     `);
+// });
+
+// **********INFO************
+app.get("/info", (request, response, next) => {
+  PhoneBook.find({})
+    .then((persons) => {
+      if (persons) {
+        const numberOfContact = persons.length;
+        const date = new Date();
+
+        return response.send(`
     <h2>Phone has info for ${numberOfContact} people</h2>
     <p>${date}</p>
     `);
+      } else {
+        response
+          .status(404)
+          .json({ data: "The requested info is unavailable currently" });
+      }
+    })
+    .catch((error) => next(error));
 });
 
 // *************OLD DETAIL***************
