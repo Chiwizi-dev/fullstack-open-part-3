@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const PhoneBook = require("./models/phoneBook");
+const errorHandler = require("./middleware/errorHandler");
 
 const express = require("express");
 const cors = require("cors");
@@ -10,7 +11,10 @@ const app = express();
 app.use(express.json());
 app.use(morgan("tiny"));
 app.use(cors());
+
 app.use(express.static("dist"));
+
+app.use(errorHandler);
 
 morgan.token("body", (req) => {
   return req.method === "POST" ? JSON.stringify(req.body) : "";
@@ -19,6 +23,8 @@ morgan.token("body", (req) => {
 app.use(
   morgan(":method :url :status :res[content-length] - :response-time ms :body"),
 );
+
+// app.use(errorHandler);
 
 // let phoneBook = [
 //   {
@@ -114,16 +120,15 @@ app.get("/info", (request, response, next) => {
 app.get("/api/persons/:id", (request, response, next) => {
   PhoneBook.findById(request.params.id)
     .then((person) => {
-      if (person) {
-        response.json(person);
-      } else {
-        // response.json({chi: "chi said no!"})
-        response.status(404).end();
+      if (!person) {
+        return response.status(404).end();
       }
+      response.json(person);
+      // response.json({chi: "chi said no!"})
     })
     .catch((error) => {
-      // next(error);
-      response.status(400).json({ error: "bad id" });
+      next(error);
+      // response.status(400).json({ error: "bad id" });
     });
 });
 
@@ -270,6 +275,8 @@ app.delete("/api/persons/:id", (request, response, next) => {
       next(error);
     });
 });
+
+app.use(errorHandler);
 
 const PORT = process.env.PORT;
 
