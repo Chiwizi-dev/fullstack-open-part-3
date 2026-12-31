@@ -184,35 +184,32 @@ const randomId = () => {
 
 // *******************CREATE********************
 app.post("/api/persons", (request, response, next) => {
-  const person = request.body;
+  const { name, number } = request.body;
 
-  if (!person.name || !person.number) {
+  if (!name || !number) {
     return response
       .status(400)
       .json({ error: "Name and number field is required" });
   }
 
-  if (person) {
-    PhoneBook.find({}).then((existingContact) => {
-      const notUnique = existingContact.some((n) => {
-        n.name.toLowerCase() === person.name.toLowerCase();
-      });
+  return PhoneBook.find({})
+    .then((existingContacts) => {
+      const isDuplicate = existingContacts.some(
+        (person) => person.name.toLowerCase() === name.toLowerCase(),
+      );
 
-      if (notUnique) {
-        response.status(400).json({ error: "name must be unique" });
+      if (isDuplicate) {
+        return response.status(400).json({ error: "name must be unique" });
       }
-    });
-  }
 
-  const contactInfo = {
-    name: person.name,
-    number: person.number || null,
-  };
-
-  const phoneBook = new PhoneBook(contactInfo);
-  phoneBook.save().then((savedContact) => {
-    response.json(contactInfo);
-  });
+      const phoneBook = new PhoneBook({ name, number });
+      return phoneBook.save();
+    })
+    .then((savedContact) => {
+      if (!savedContact) return;
+      response.status(201).json(savedContact);
+    })
+    .catch((error) => next(error));
 });
 
 // ****************OLD UPDATE******************

@@ -16,8 +16,12 @@ mongoose
 // 1. Schema and Model definition
 const phoneBookSchema = new mongoose.Schema({
   // search: String,
-  name: String,
-  number: String,
+  name: {
+    type: String,
+    minLength: 3,
+    required: true,
+  },
+  number: Number,
 });
 
 phoneBookSchema.set("toJSON", {
